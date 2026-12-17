@@ -14,11 +14,17 @@ if (!RM && window.Lenis && !/test/.test(location.search)) {
 
 /* ---------- 1. ABERTURA: a marca se monta sozinha ---------- */
 const ab = $('#abertura'), iv = $('#intro');
-{ const wide = innerWidth / innerHeight > 1; const n = wide ? 'intro169' : 'intro916';
-  iv.poster = `v/${n}_start.jpg`; iv.src = `v/${n}.mp4`;
-  const fin = () => { ab.classList.add('end'); iv.poster = `v/${n}_end.jpg`; };
-  iv.addEventListener('ended', fin);
-  if (RM) { iv.poster = `v/${n}_end.jpg`; fin(); } else { const go = () => { iv.playbackRate = .8; iv.play().catch(fin); }; iv.readyState > 2 ? go() : iv.addEventListener('canplay', go, { once: true }); setTimeout(() => { if (iv.paused && !ab.classList.contains('end')) fin(); }, 9000); } }
+{ const wide = innerWidth / innerHeight > 1, n = wide ? 'intro169' : 'intro916';
+  iv.style.opacity = 0; iv.style.transition = 'opacity .5s ease';
+  const end = `v/${n}_end.jpg`; let shown = false;
+  const fin = () => { ab.classList.add('end'); if (!shown) { iv.poster = end; iv.removeAttribute('src'); iv.load(); iv.style.opacity = 1; shown = true; } };
+  iv.addEventListener('playing', () => { shown = true; iv.style.opacity = 1; }, { once: true });
+  iv.addEventListener('ended', () => ab.classList.add('end'));
+  if (RM) fin(); else {
+    iv.src = `v/${n}.mp4`;
+    iv.addEventListener('canplaythrough', () => { iv.playbackRate = .8; iv.play().catch(fin); }, { once: true });
+    setTimeout(() => { if (!shown) fin(); }, 3500); // conexão lenta: mostra a marca pronta
+  } }
 gsap.to(iv, { scale: 1.08, opacity: .35, ease: 'none', scrollTrigger: { trigger: ab, start: 'top top', end: 'bottom top', scrub: true } });
 
 /* navegação */
@@ -232,4 +238,8 @@ gsap.fromTo('#fim .nx, #fim .tag, #fim .lbl, #fim .go', { y: 40, opacity: 0 }, {
 $$('.ap:not(.film) .g > div:first-child').forEach(d => gsap.fromTo(d.children, { y: 50, opacity: 0 }, { y: 0, opacity: 1, stagger: .08, scrollTrigger: { trigger: d, start: 'top 85%', end: 'top 45%', scrub: 1 } }));
 
 addEventListener('load', () => ScrollTrigger.refresh());
+/* 3D dos copos só carrega quando a seção se aproxima */
+{ const c = $('#copos'); const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { io.disconnect(); const sc = document.createElement('script'); sc.type = 'module'; sc.src = 'three-scenes.js'; document.body.appendChild(sc); } }, { rootMargin: '150% 0px' }); io.observe(c); }
+/* vídeos só começam a baixar perto da tela */
+$$('.film video').forEach(v => new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { v.preload = 'auto'; v.load(); o.disconnect(); } }, { rootMargin: '120% 0px' }).observe(v));
 }
