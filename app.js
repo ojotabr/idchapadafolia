@@ -12,67 +12,18 @@ if (!RM && window.Lenis && !/test/.test(location.search)) {
   gsap.ticker.lagSmoothing(0);
 }
 
-/* ---------- 1. ABERTURA: quadros do vídeo na rolagem ---------- */
-const N = 150, frames = new Array(N);
-let loaded = 0, cur = 40;
-const cv = $('#cv'), ctx = cv.getContext('2d');
-function size() {
-  const d = Math.min(devicePixelRatio || 1, 2);
-  cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; draw(cur);
-}
-function nearest(i) { for (let k = 0; k < N; k++) { if (frames[i - k]?.ok) return frames[i - k]; if (frames[i + k]?.ok) return frames[i + k]; } }
-const LB = [84, 559, 900, 1175], F0 = 40; // caixa da logo no quadro final e quadro em que ela começa a se formar
-const outl = $('#outl');
-function draw(i) {
-  const im = nearest(i); if (!im) return;
-  const W = cv.width, H = cv.height, fw = im.naturalWidth, fh = im.naturalHeight, k = fw / 960;
-  const lw = (LB[2] - LB[0]) * k, lh = (LB[3] - LB[1]) * k, cx = (LB[0] + LB[2]) / 2 * k, cy = (LB[1] + LB[3]) / 2 * k;
-  const s = Math.min(W * .88 / lw, H * .6 / lh), w = fw * s, h = fh * s, x = W / 2 - cx * s, y = H / 2 - cy * s;
-  ctx.clearRect(0, 0, W, H);
-  // estende as bordas do quadro sem desfoque
-  ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(im, x, y, w, h);
-  if (x > 0) { // junta suave e estreita com o fundo rosa, sem desfocar a imagem
-    const f = w * .05; ctx.globalCompositeOperation = 'destination-out';
-    let g = ctx.createLinearGradient(x, 0, x + f, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - 1, 0, f + 1, H);
-    g = ctx.createLinearGradient(x + w - f, 0, x + w, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); ctx.fillStyle = g; ctx.fillRect(x + w - f, 0, f + 1, H);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  const d = W / cv.clientWidth;
-  Object.assign(outl.style, { left: (W / 2 - lw * s / 2) / d + 'px', top: (H / 2 - lh * s / 2) / d + 'px', width: lw * s / d + 'px', height: lh * s / d + 'px' });
-}
-const lp = $('#lp'), lb = $('#lb');
-function done() { $('#load').classList.add('ok'); }
-setTimeout(done, 9000);
-for (let i = 0; i < N; i++) {
-  const im = new Image(); im.decoding = 'async';
-  im.onload = () => { im.ok = 1; loaded++; const p = Math.round(loaded / N * 100); lp.textContent = 'Carregando ' + p + '%'; lb.style.width = p + '%'; if (i === 0 || Math.abs(i - cur) < 3) draw(cur); if (loaded === N) done(); };
-  im.onerror = () => { loaded++; if (loaded === N) done(); };
-  im.src = 'f/' + String(i + 1).padStart(3, '0') + '.webp'; frames[i] = im;
-}
-addEventListener('resize', size); size();
-fetch('a/principal_goiaba.svg').then(r => r.text()).then(t => { outl.innerHTML = t; const sv = outl.querySelector('svg'); sv.removeAttribute('width'); sv.removeAttribute('height'); sv.setAttribute('preserveAspectRatio', 'xMidYMid meet'); sv.querySelector('title')?.remove(); sv.querySelectorAll('path,rect,circle,ellipse,polygon').forEach(e => { e.style.fill = 'none'; e.style.stroke = '#FFFDF6'; e.style.strokeWidth = '.9px'; e.style.strokeOpacity = '.9'; e.setAttribute('vector-effect', 'non-scaling-stroke'); const L = e.getTotalLength?.() || 0; if (L && !RM) { e.style.strokeDasharray = L; e.style.strokeDashoffset = L; e.style.transition = 'stroke-dashoffset 2.6s cubic-bezier(.6,0,.2,1)'; } }); requestAnimationFrame(() => setTimeout(() => sv.querySelectorAll('path,rect,circle,ellipse,polygon').forEach(e => e.style.strokeDashoffset = 0), 200)); draw(cur); });
-ScrollTrigger.create({
-  trigger: '#abertura', start: 'top top', end: 'bottom bottom', scrub: true,
-  onUpdate: s => {
-    const q = gsap.utils.clamp(0, 1, (s.progress - .14) / .7), i = Math.min(N - 1, Math.round(F0 + q * (N - 1 - F0)));
-    if (i !== cur) { cur = i; draw(i); }
-    const pk = gsap.utils.clamp(0, 1, s.progress / .12), e = pk * pk * (3 - 2 * pk);
-    $('#pk').style.clipPath = `circle(${(e * 110).toFixed(1)}% at 50% 50%)`;
-    cv.style.opacity = gsap.utils.clamp(0, 1, (s.progress - .1) / .08);
-    outl.style.opacity = 1 - gsap.utils.clamp(0, 1, (s.progress - .16) / .16);
-    const z = 1.14 - .14 * gsap.utils.clamp(0, 1, (s.progress - .08) / .8);
-    cv.style.transform = outl.style.transform = `scale(${z.toFixed(4)})`;
-    const lb = gsap.utils.clamp(0, 1, (s.progress - .86) / .1);
-    $$('.lbx').forEach((b, k) => b.style.transform = `translateY(${(k ? 1 : -1) * lb * 100}%)`);
-    $('#hint').style.opacity = s.progress > 0.03 ? 0 : 1;
-    const c = gsap.utils.clamp(0, 1, (s.progress - 0.8) / 0.12);
-    $('#cap').style.opacity = c; $('#cap').style.transform = `translateY(${(1 - c) * 20}px)`;
-  }
-});
+/* ---------- 1. ABERTURA: a marca se monta sozinha ---------- */
+const ab = $('#abertura'), iv = $('#intro');
+{ const wide = innerWidth / innerHeight > 1; const n = wide ? 'intro169' : 'intro916';
+  iv.poster = `v/${n}_start.jpg`; iv.src = `v/${n}.mp4`;
+  const fin = () => { ab.classList.add('end'); iv.poster = `v/${n}_end.jpg`; };
+  iv.addEventListener('ended', fin);
+  if (RM) { iv.poster = `v/${n}_end.jpg`; fin(); } else { const go = () => { iv.playbackRate = .8; iv.play().catch(fin); }; iv.readyState > 2 ? go() : iv.addEventListener('canplay', go, { once: true }); setTimeout(() => { if (iv.paused && !ab.classList.contains('end')) fin(); }, 9000); } }
+gsap.to(iv, { scale: 1.08, opacity: .35, ease: 'none', scrollTrigger: { trigger: ab, start: 'top top', end: 'bottom top', scrub: true } });
 
 /* navegação */
 const nav = $('#nav'), bar = $('#bar'), links = $$('#nav a');
-ScrollTrigger.create({ start: 0, end: 'max', onUpdate: s => { bar.style.width = (s.progress * 100) + '%'; nav.classList.toggle('on', scrollY > innerHeight * 2.6); } });
+ScrollTrigger.create({ start: 0, end: 'max', onUpdate: s => { bar.style.width = (s.progress * 100) + '%'; nav.classList.toggle('on', scrollY > innerHeight * .9); } });
 links.forEach(a => { const t = $(a.getAttribute('href')); ScrollTrigger.create({ trigger: t, start: 'top 50%', end: 'bottom 50%', onToggle: s => s.isActive && links.forEach(l => l.classList.toggle('cur', l === a)) }); a.addEventListener('click', e => { e.preventDefault(); lenis ? lenis.scrollTo(t, { duration: 1.6 }) : t.scrollIntoView({ behavior: 'smooth' }); }); });
 
 /* ---------- 2. CONCEITO: curvas de nível ---------- */
@@ -112,7 +63,7 @@ function water(canvas, a, b, c) {
   const U = k => gl.getUniformLocation(pr, k);
   gl.uniform3fv(U('A'), a); gl.uniform3fv(U('B'), b); gl.uniform3fv(U('C'), c);
   let vis = false, raf = 0;
-  const rs = () => { const d = Math.min(devicePixelRatio || 1, 1.5); canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d; gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(U('r'), canvas.width, canvas.height); };
+  const rs = () => { const d = 1; canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d; gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(U('r'), canvas.width, canvas.height); };
   rs(); addEventListener('resize', rs);
   const loop = ms => { gl.uniform1f(U('t'), RM ? 3 : ms / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3); if (vis && !RM) raf = requestAnimationFrame(loop); };
   new IntersectionObserver(e => { vis = e[0].isIntersecting; cancelAnimationFrame(raf); if (vis) raf = requestAnimationFrame(loop); }).observe(canvas);
@@ -252,14 +203,14 @@ function seq(canvas, dir, n, sel, span = 1) {
   ScrollTrigger.create({ trigger: sel, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: s => { want = Math.min(n - 1, Math.round(Math.min(1, s.progress / span) * (n - 1))); if (want !== cur) { if (fr[want]?.ok) draw(want); else { for (let k = want; k >= 0; k--) if (fr[k]?.ok) { draw(k); break; } } } } });
   return { load };
 }
-seq($('#boiaCv'), 'fb2/', 121, '#boias', .9);
+{ const bv = $('#boiaV'); new IntersectionObserver(e => { if (e[0].isIntersecting && bv.paused && !bv.ended && !RM) bv.play().catch(() => {}); }, { threshold: .45 }).observe(bv); }
 // bonés: flutuam e giram levemente com a rolagem
 gsap.timeline({ scrollTrigger: { trigger: '#bones', start: 'top bottom', end: 'bottom top', scrub: 1 } })
   .fromTo('#capA', { y: 220, rotateY: -28, rotateZ: -8 }, { y: -60, rotateY: 14, rotateZ: 2, ease: 'none' }, 0)
   .fromTo('#capB', { y: 340, rotateY: 26, rotateZ: 8 }, { y: 20, rotateY: -12, rotateZ: -3, ease: 'none' }, 0);
 if (!RM) gsap.to('#bones .caps', { y: -14, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
 // vídeos em loop: tocam só quando aparecem
-$$('.film video').forEach(v => new IntersectionObserver(e => { if (e[0].isIntersecting && !RM) { v.play().catch(() => {}); } else v.pause(); }, { threshold: .25 }).observe(v));
+$$('.film video:not(#boiaV)').forEach(v => new IntersectionObserver(e => { if (e[0].isIntersecting && !RM) { v.play().catch(() => {}); } else v.pause(); }, { threshold: .25 }).observe(v));
 // cartões de texto entram de baixo
 $$('.film .card').forEach(cd => gsap.fromTo(cd, { y: 60, opacity: 0 }, { y: 0, opacity: 1, ease: 'power3.out', scrollTrigger: { trigger: cd.closest('section'), start: 'top 60%', end: 'top 5%', scrub: 1 } }));
 // adesivos: colando na diagonal

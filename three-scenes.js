@@ -6,7 +6,7 @@ const loadImg = s => new Promise(r => { const i = new Image(); i.onload = () => 
 
 function scene(canvas, section, build) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
   const sc = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(r); sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
