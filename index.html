@@ -41,20 +41,34 @@ section{position:relative}
 <nav id="nav" aria-label="Seções"><b>Chapada Folia <i>2027</i></b><ul>
 <li><a href="#conceito">Conceito</a></li><li><a href="#aqua">Cor do ano</a></li><li><a href="#paletas">Cores</a></li><li><a href="#tipo">Tipografia</a></li><li><a href="#elementos">Elementos</a></li><li><a href="#construcao">Construção</a></li><li><a href="#apintro">Aplicações</a></li></ul><i id="bar"></i></nav>
 
-<!-- 1 ABERTURA -->
+<!-- 1 ABERTURA: apresentação, sem revelar a marca -->
 <style>
-#abertura{height:100vh;height:100svh;background:#E50068;position:relative;overflow:hidden}
-#abertura video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
-#abertura .cap{position:absolute;left:0;right:0;bottom:clamp(28px,7vh,64px);text-align:center;opacity:0;transform:translateY(16px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
-#abertura.end .cap{opacity:1;transform:none}
-#abertura .cap span{display:block;font:700 13px var(--inter);color:var(--marfim);margin-top:14px;opacity:.85}
-#abertura .cap i{display:block;width:1px;height:38px;margin:14px auto 0;background:linear-gradient(var(--marfim),transparent);animation:dr 1.8s ease-in-out infinite;transform-origin:top}
+#abertura{min-height:100vh;min-height:100svh;background:var(--ameixa);color:var(--marfim);display:grid;align-items:center;padding:10vh 0 15vh;position:relative;overflow:hidden}
+#abertura .k{font:700 14px var(--inter);color:var(--aqua);margin-bottom:28px}
+#abertura h1{font:400 clamp(40px,6vw,92px)/1.04 var(--serra);padding:.04em .12em .08em 0;max-width:15ch}
+#abertura h1 em{font-style:normal;color:var(--goiaba);display:block}
+#abertura .lead{font-size:clamp(17px,1.5vw,21px);max-width:38em;margin:32px 0 0;opacity:.9}
+#abertura dl{display:grid;grid-template-columns:repeat(3,minmax(0,auto));gap:10px clamp(24px,5vw,72px);margin:5vh 0 0;justify-content:start}
+#abertura dt{font:400 13px var(--inter);opacity:.6;margin-bottom:4px}
+#abertura dd{margin:0;font:700 15px/1.4 var(--inter)}
+#abertura .go{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:700 13px var(--inter);opacity:.75}
+#abertura .go i{display:block;width:1px;height:36px;margin:10px auto 0;background:linear-gradient(var(--marfim),transparent);animation:dr 1.8s ease-in-out infinite;transform-origin:top}
+#abertura .bars{display:flex;gap:6px;margin-bottom:34px}
+#abertura .bars b{width:34px;height:6px}
 @keyframes dr{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+#abertura .in>*{opacity:0;animation:up 1s cubic-bezier(.2,.7,.2,1) forwards}
+#abertura .in>*:nth-child(2){animation-delay:.15s}#abertura .in>*:nth-child(3){animation-delay:.3s}#abertura .in>*:nth-child(4){animation-delay:.45s}#abertura .in>*:nth-child(5){animation-delay:.6s}
+@media(max-width:700px){#abertura dl{grid-template-columns:1fr 1fr}#abertura{padding-top:10vh}}
+@media(max-height:760px){#abertura .go{display:none}}
 </style>
-<section id="abertura">
- <video id="intro" muted playsinline preload="auto" aria-label="A marca Chapada Folia se formando"></video>
- <div class="cap"><span>Role para conhecer a identidade</span><i></i></div>
-</section>
+<section id="abertura"><div class="wrap in">
+ <div class="bars" aria-hidden="true"><b style="background:#FF006A"></b><b style="background:#0ADA42"></b><b style="background:#FFEE00"></b><b style="background:#85CED1"></b><b style="background:#144AF9"></b><b style="background:#FF6405"></b></div>
+ <div class="k">Agência NEXT apresenta</div>
+ <h1>Nova identidade visual <em>Chapada Folia 2027</em></h1>
+ <p class="lead">Esta é a apresentação da marca do Carnaval de Chapada dos Guimarães. Role a página para conhecer o conceito, as cores, a tipografia, o desenho da marca e as aplicações, na ordem em que foram criados.</p>
+ <dl><div><dt>Cliente</dt><dd>Prefeitura de Chapada dos Guimarães</dd></div><div><dt>Evento</dt><dd>Carnaval nas Alturas 2027</dd></div><div><dt>Criação</dt><dd>Agência NEXT</dd></div></dl>
+</div><div class="go">Role para começar<i></i></div></section>
 
 <!-- 2 CONCEITO -->
 <style>
@@ -81,6 +95,18 @@ section{position:relative}
    </div>
   </div>
  </div>
+</section>
+
+<!-- REVELAÇÃO DA MARCA -->
+<style>
+#revela{height:100vh;height:100svh;background:#E50068;position:relative;overflow:hidden}
+#revela video,#revela img.ps{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#revela .cap{position:absolute;left:0;right:0;bottom:clamp(24px,6vh,56px);text-align:center;font:400 clamp(20px,2.4vw,30px)/1.2 var(--faixa);color:var(--sol);opacity:0;transition:opacity 1s ease}
+#revela.end .cap{opacity:1}
+</style>
+<section id="revela" aria-label="A marca Chapada Folia">
+ <video id="intro" muted playsinline preload="none" aria-label="A marca Chapada Folia se formando"></video>
+ <div class="cap">A marca</div>
 </section>
 
 <!-- 3 AQUA SPLASH -->
@@ -152,7 +178,7 @@ section{position:relative}
 <style>
 #tipo{background:var(--ameixa);padding:18vh 0;overflow:hidden}
 #tipo .big{font:400 clamp(48px,9.6vw,168px)/1.05 var(--serra);color:var(--marfim);padding:.05em .14em .1em 0}
-#tipo .big span{display:inline-block;will-change:transform}
+#tipo .big .w{display:inline-block;white-space:nowrap}#tipo .big .w span{display:inline-block;will-change:transform}
 #tipo .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);margin-top:10vh;align-items:start}
 #tipo .abc{font:400 clamp(26px,3.4vw,48px)/1.3 var(--serra);color:var(--sol);padding:.05em .1em .05em 0;word-break:break-all}
 #tipo .faixa{display:inline-block;background:var(--sol);color:var(--ameixa);font:400 clamp(30px,5vw,72px)/1.15 var(--faixa);padding:.12em .5em .14em;transform:rotate(-8deg);transform-origin:left center;border:3px solid var(--ameixa);box-shadow:8px 8px 0 #000;margin:6vh 0 4vh}
